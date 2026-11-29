@@ -64,6 +64,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 textarea{width:100%;min-height:150px;font:14px/1.5 "Noto Sans KR",sans-serif;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink)}
 select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px;width:100%}
 label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.gitem{padding:12px 0;border-bottom:1px solid var(--line)}.gitem b.h{display:block;font-size:15px;color:var(--g)}.gitem .ex{font-family:'Source Serif 4',Georgia,serif;font-size:16px;margin:4px 0}.gitem .pt{font-size:14px;color:var(--mute)}details.gs{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin-bottom:10px}details.gs summary{font-weight:700;font-size:17px;padding:10px 0;cursor:pointer;min-height:44px}.qs{font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.7;margin:10px 0 16px}.qs u{text-decoration:none;border-bottom:2px solid var(--g);padding:0 18px}.opt{display:block;width:100%;text-align:left;margin-bottom:8px;font:600 17px 'Source Serif 4',Georgia,serif;min-height:48px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}.opt.ok{border-color:var(--g);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
 .wrongs{font-size:14px;margin:8px 0 0;padding-left:18px}.wrongs li{margin:6px 0}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 .confirm{display:inline-flex;gap:6px;align-items:center}
@@ -80,7 +81,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 
 <section id="home">
 <div class="card mission" id="mission"></div>
-<div class="tabs" role="tablist"><button id="t-log" class="on">기록</button><button id="t-wrong">오답 문장</button><button id="t-free">자유 연습</button></div>
+<div class="tabs" role="tablist"><button id="t-log" class="on">기록</button><button id="t-wrong">오답 문장</button><button id="t-free">자유 연습</button><button id="t-gram">문법</button></div>
 <div id="p-log"></div>
 <div id="p-wrong" class="hidden"></div>
 <div id="p-free" class="hidden card">
@@ -89,6 +90,10 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 <label class="f" for="fk">풀이</label><select id="fk"><option value="ch">선택형 (보기에서 고르기)</option><option value="ty">타이핑 (직접 쓰기)</option></select>
 <div style="margin-top:14px"><button class="btn wide" id="fgo">연습 시작</button></div>
 <p class="note">자유 연습도 기록에 남지만 그날 목표 완료로는 치지 않아요.</p>
+</div>
+<div id="p-gram" class="hidden">
+<div class="card" id="gq"></div>
+<div id="gnotes" style="margin-top:14px"></div>
 </div>
 </section>
 
@@ -198,7 +203,7 @@ function renderWrong(){const w=ITEMS.filter(i=>weak(i.id));$('p-wrong').innerHTM
 const full=i=>i.seg.map(x=>typeof x==='object'?x.a:x).join('');
 function freeOpts(){const opts=[];[0,1].forEach(b=>[0,1].forEach(s=>{const n=cntSec(b,s);opts.push([`${b}-${s}-1-${n}`,`${BOOK[b]} ${SEC[s]==='외'?'본문 외':'본문'} 전체 (${n})`]);if(s===0)for(let a=1;a<=n;a+=15){const z=Math.min(a+14,n);opts.push([`${b}-${s}-${a}-${z}`,`　${BOOK[b]} 본문 ${a}–${z}`])}}));$('fr').innerHTML=opts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')}
 $('fgo').onclick=()=>{const [b,s,a,z]=$('fr').value.split('-').map(Number);let ids=rng(b,s,a,z);const m=$('fm').value;if(m==='wrong')ids=ids.filter(weak);if(m==='rand')ids=shuffle(ids).slice(0,15);if(!ids.length){$('fgo').textContent='이 범위엔 오답이 없어요';setTimeout(()=>$('fgo').textContent='연습 시작',1500);return}start(ids,{day:-1,title:`자유 연습 ${$('fr').selectedOptions[0].textContent.trim()}${$('fk').value==='ch'?' (선택형)':' (타이핑)'}`,ch:$('fk').value==='ch'})};
-['log','wrong','free'].forEach(t=>$('t-'+t).onclick=()=>{['log','wrong','free'].forEach(x=>{$('t-'+x).classList.toggle('on',x===t);$('p-'+x).classList.toggle('hidden',x!==t)})});
+['log','wrong','free','gram'].forEach(t=>$('t-'+t).onclick=()=>{['log','wrong','free','gram'].forEach(x=>{$('t-'+x).classList.toggle('on',x===t);$('p-'+x).classList.toggle('hidden',x!==t)})});
 
 // session
 let S=null;
@@ -259,5 +264,100 @@ async function pull(){const st=$('pullst');if(!SCRIPT_URL||!ST.name||S)return;st
  catch(e){st.textContent='기록을 못 불러왔어요 (이 기기 기록으로 진행)'}}
 function refresh(keep){syncUI();renderDays();renderMission();renderLog();renderWrong();if(!keep)show('home')}
 freeOpts();refresh();flush();pull();
+const GRAM=[
+{t:'영어I 2과 (주식 팟캐스트)',rows:[
+['현재완료 진행','We\'ve **been exploring** the basics of economics. (4)','have been + -ing. a few who **have** been venturing (13): 선행사 a few에 수일치'],
+['의문사 + to부정사','Have you ever wondered **what to do** with your extra money? (7)','what to do = what you should do'],
+['5형식 + p.p. 보어','you find yourself **engaged in** financial activities (10)','find + O + p.p. (수동). engaging ✕'],
+['전치사 + 동명사','such as **purchasing** goods and **paying** bus fares (10)','전치사 뒤 동명사, and 앞뒤 병렬'],
+['Some ~, others ~','Some people might save it…, and **others** might prefer **keeping** it (12)','막연한 다수는 others. prefer -ing / to V 둘 다 가능'],
+['분사구문 (결과)','…, **enabling** you to gain insight (14) / …, **leading to** a decline (41)','능동 → 현재분사. enable + O + to V'],
+['provide A with B','provide you **with** an overview (14)','= provide B for A'],
+['동명사 주어 = 단수','**owning** one stock **is** like… (18) / **Investing** in stocks **is** challenging (52)','동명사구 주어는 단수'],
+['분사 수식','a company **producing** sneakers (25) / the newly **formed** company (27)','능동 -ing, 수동 p.p.'],
+['가목적어 it','This process makes **it** easy for the company **to raise** the funds (30)','make + it + 형 + (for A) + to V. it 생략 ✕'],
+['the 비교급, the 비교급','**the more successful** a business is, **the more** people will see… (34)','the more successful + S + V 어순'],
+['so + V + S 도치','As demand increases, **so does** the stock price. (35)','일반동사 → does, 주어 단수 → does'],
+['부사 vs 형용사','if a company performs **disappointingly** (36)','동사 수식은 부사'],
+['not only A but also B','they **not only pursue** … **but also contribute to** building… (45)','A·B 같은 형태. contribute to + -ing'],
+['관계부사 where','an official place called a stock exchange, **where** you can easily buy… (48)','뒤가 완전한 절 → where. which ✕'],
+['가주어 it','**it would be smart to invest** in something (54)','it ~ to V'],
+['병렬','remember to **do** your research, **stay** informed…, and **be** mindful… (55)','to 뒤 동사원형 셋 병렬']]},
+{t:'영어II 3과 (바이러스)',rows:[
+['It appears that ~','**It appears that** viruses exist solely to… (1)','= Viruses **appear to exist** solely… (문장 전환)'],
+['완료부정사','is estimated **to have killed** 50 to 100 million people (2) / have been reported **to have served** (33)','본동사보다 앞선 일 → to have p.p.'],
+['분사구문','**affecting** (4) / **meaning** (9) / **leading to** (20) / **reducing** (22) / **making** them vulnerable (31) / **enabling** (37)','전부 능동 → 현재분사'],
+['분사구문 (조건)','**Considering** the chain of food in nature, it would not be difficult to assume… (23)','Considering ~ = ~을 고려하면'],
+['수일치 (긴 주어)','**Outbreaks** of viral diseases **are** (5) / **The insertion** of new DNA **is** (26) / **The use** of viruses **is** (42)','of 뒤 명사 말고 진짜 주어 찾기'],
+['관계사절 수일치','human bodies that **have** (6) / Viruses that infected our ancestors … **have** been reported (33)','관계사절 동사는 선행사, 본동사는 문장 주어'],
+['prevent A from -ing','**prevented** animal viruses **from infecting** humans (7)','from 뒤 동명사'],
+['형용사 후치 수식','the viruses **present** in wild animals (9)','= viruses (which are) present in…'],
+['동격 that','scientists\' concern **that** pandemics may increase (10)','뒤가 완전한 절 → that'],
+['what 강조','**What** is less commonly known **is that**… (11) / **What** they **do** know **is that**… (14)','what절 주어 → is. do는 동사 강조'],
+['This is because','**This is because** researchers have only recently begun… (12)','because 뒤 원인 (This is why 뒤는 결과)'],
+['help + O + (to) V','helps the fetus **grow** (29) / help us **reach** (46)','동사원형 또는 to V'],
+['가정법 과거','**If** viruses **did not** infect…, there **would be** no remains (20)','If절 과거형, 주절 would + V'],
+['Without 가정법','**Without** plankton, half of Earth\'s oxygen **would disappear** (20)','Without = If it were not for = But for'],
+['보어 도치','**Of notable interest are** the areas of gene therapy… (35)','주어 the areas 복수 → are'],
+['계속적 용법','genetic disorders, **which** can lead to health problems (36)','콤마 뒤 that ✕'],
+['lie in + -ing','The essence of gene therapy **lies in delivering**… (37)','in 뒤 동명사'],
+['leave + O + p.p.','while **leaving** healthy cells **unharmed** (41)','목적어와 수동 관계 → p.p.'],
+['have yet to / let alone','We **have yet to** find out…, **let alone** the characteristics (44)','아직 ~하지 못했다 / ~은 커녕'],
+['the 비교급, the 비교급','**The more** we learn…, **the better equipped** we will be (45)','the better equipped + S + V 어순']]},
+{t:'what 강조 · 복합관계대명사',rows:[
+['What ~ is 강조','**What** viruses regulate **is** bacterial populations.','what절이 주어, what 뒤 불완전한 절, 동사는 단수'],
+['It is ~ that 강조','**It is** viruses **that** regulate bacterial populations.','It is, that을 빼도 완전한 문장'],
+['가주어 It ~ that','**It** is true **that** viruses regulate bacterial populations.','It is, that을 빼면 문장이 안 됨'],
+['whoever','**Whoever** buys a stock becomes a partial owner.','anyone who / no matter who. 주어면 단수 동사'],
+['whomever','Choose **whomever** you trust.','anyone whom / no matter whom'],
+['whatever','**Whatever** you invest in, you must be prepared to lose money.','anything that / no matter what'],
+['whichever','Invest in **whichever** company interests you most.','any one that / no matter which'],
+['whoever vs whomever','Give the book to **whoever** needs it.','절 안의 역할로 결정. needs의 주어 → whoever'],
+['whatever vs what','**Whatever** happens, don\'t sell. (What happens ✕)','양보(~일지라도)는 whatever만'],
+['however','**However** difficult investing is, …','however + 형/부 + S + V']]}
+];
+const QUIZ=[
+['You find yourself [engaged / engaging] in financial activities.','engaged','find + O + p.p. (수동)'],
+['Some people might save it, and [others / the others] might prefer keeping it.','others','막연한 나머지 다수'],
+['This process makes [it / them] easy for the company to raise the funds.','it','가목적어 it'],
+['The [more successful a business is / more a business is successful], the more people will buy its stocks.','more successful a business is','the 비교급 + S + V'],
+['As demand for the stocks increases, so [does / is] the stock price.','does','일반동사 increases → does'],
+['If a company performs [disappointing / disappointingly], its stock price will fall.','disappointingly','동사 수식 → 부사'],
+['You can buy stocks through an official place, [where / which] you can easily buy or sell stocks.','where','뒤가 완전한 절'],
+['The 1918 influenza pandemic is estimated [to kill / to have killed] 50 to 100 million people.','to have killed','더 이전 일 → 완료부정사'],
+['Natural barriers prevented animal viruses from [infect / infecting] humans.','infecting','from 뒤 동명사'],
+['What is less commonly known [is / are] that viruses play crucial roles.','is','what절 주어 → 단수'],
+['If viruses did not infect bacteria, there [will / would] be no bacterial remains.','would','가정법 과거'],
+['Of notable interest [is / are] the areas of gene therapy and cancer treatment.','are','도치, 주어 the areas'],
+['People are born with genetic disorders, [that / which] can lead to health problems.','which','콤마 뒤 that ✕'],
+['Viruses can destroy cancer cells while leaving healthy cells [unharmed / unharming].','unharmed','목적어와 수동 관계'],
+['The insertion of new DNA into genomes [is / are] a significant mechanism of evolution.','is','주어 The insertion'],
+['Give the bonus to [whoever / whomever] performs best.','whoever','performs의 주어'],
+['What viruses do [is / are] regulate bacterial populations.','is','what절 주어 → 단수'],
+['[However / Whatever] hard it is, keep studying.','However','however + 형용사 + S + V'],
+['[What / Whatever] happens, don\'t sell your stocks.','Whatever','양보 → whatever']
+];
+const mdb=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+$('gnotes').innerHTML=GRAM.map(g=>`<details class="gs"><summary>${esc(g.t)} (${g.rows.length})</summary>${g.rows.map(r=>`<div class="gitem"><b class="h">${esc(r[0])}</b><div class="ex">${mdb(r[1])}</div><div class="pt">${mdb(r[2])}</div></div>`).join('')}</details>`).join('');
+let GQ=null;
+function gqHome(){const best=ST.logs.filter(l=>l.title.startsWith('어법 퀴즈')).sort((a,b)=>b.pct-a.pct)[0];
+ $('gq').innerHTML=`<span class="tag">어법 퀴즈</span><h2 style="font-size:20px;margin:6px 0 4px">두 과 어법 고르기 ${QUIZ.length}문제</h2><p class="meta">맞는 쪽을 고르면 바로 해설이 나와요. 아래 정리를 먼저 보고 풀어도 돼요.${best?` 최고 ${best.pct}%`:''}</p><button class="btn wide" id="gqgo">퀴즈 시작</button>`;
+ $('gqgo').onclick=()=>gqStart(QUIZ.map((_,i)=>i))}
+function gqStart(list){if(!ST.name){$('nm').focus();$('nm').placeholder='이름부터 입력!';$('nm').style.outline='3px solid #ffe14d';window.scrollTo(0,0);return}GQ={list:shuffle(list),i:0,ok:0,wrong:[],t0:Date.now(),retry:list.length<QUIZ.length};gqShow()}
+function gqShow(){const n=GQ.list[GQ.i],[q,a,ex]=QUIZ[n];const m=q.match(/\[(.+?) \/ (.+?)\]/);const opts=shuffle([m[1],m[2]]);
+ $('gq').innerHTML=`<div class="qhead"><span>어법 퀴즈${GQ.retry?' · 틀린 것만':''}</span><span>${GQ.i+1}/${GQ.list.length}</span></div><div class="bar"><i style="width:${GQ.i/GQ.list.length*100}%"></i></div><div class="qs">${esc(q.replace(m[0],'\u0001')).replace('\u0001','<u></u>')}</div><div id="gopts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="msg" id="gmsg"></p><button class="btn wide hidden" id="gnext">${GQ.i+1<GQ.list.length?'다음':'결과 보기'}</button>`;
+ $('gopts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if($('gopts').dataset.done)return;$('gopts').dataset.done=1;const pick=opts[+b.dataset.k],good=pick===a;
+  $('gopts').querySelectorAll('.opt').forEach(x=>{if(opts[+x.dataset.k]===a)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  if(good)GQ.ok++;else GQ.wrong.push(n);$('gmsg').className='msg '+(good?'ok':'no');$('gmsg').textContent=(good?'정답! ':'오답 · ')+ex;
+  send({type:'item',set:'어법 퀴즈',item:'어법 '+(n+1),attempt:GQ.retry?'재도전':'첫 시도',result:good?'정답':'오답',input:pick,answer:a});
+  $('gnext').classList.remove('hidden');$('gnext').focus()});
+ $('gnext').onclick=()=>{GQ.i++;GQ.i<GQ.list.length?gqShow():gqEnd()}}
+function gqEnd(){const pct=Math.round(GQ.ok/GQ.list.length*100),min=Math.max(1,Math.round((Date.now()-GQ.t0)/6e4));const title='어법 퀴즈'+(GQ.retry?' (틀린 것만)':'');
+ ST.logs.push({at:Date.now(),day:-1,title,full:true,ok:GQ.ok,nb:GQ.list.length,pct,min,wrong:[],rem:[]});save();
+ send({type:'set',day:'',title,status:'완료',ok:GQ.ok,nb:GQ.list.length,pct,min,wrong:GQ.wrong.map(n=>'어법 '+(n+1)).join(', '),rem:'',client:new Date().toLocaleString('ko-KR')});
+ const w=GQ.wrong.slice();$('gq').innerHTML=`<span class="tag">퀴즈 끝</span><div class="stats"><div class="stat"><b>${pct}%</b><small>정답률</small></div><div class="stat"><b>${GQ.ok}/${GQ.list.length}</b><small>맞힌 문제</small></div><div class="stat"><b>${min}분</b><small>걸린 시간</small></div></div>${w.length?`<ul class="wrongs">${w.map(n=>`<li>${esc(QUIZ[n][0].replace(/\[(.+?) \/ (.+?)\]/,'['+QUIZ[n][1]+']'))} — ${esc(QUIZ[n][2])}</li>`).join('')}</ul><button class="btn wide" id="gre" style="margin-top:12px">틀린 것만 다시</button>`:'<p class="msg ok">전부 맞혔어요.</p>'}<button class="btn ghost wide" id="gh" style="margin-top:8px">처음으로</button>`;
+ if(w.length)$('gre').onclick=()=>gqStart(w);$('gh').onclick=gqHome;renderLog()}
+gqHome();
+
 }
 </script></body></html>
