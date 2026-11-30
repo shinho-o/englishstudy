@@ -118,6 +118,17 @@ body[data-mode=pick] #p-gram,body[data-mode=pick] #p-bu,body[data-mode=pick] #p-
 .fix{background:var(--gl)!important;color:var(--ink)!important}
 .ic1,.ic2,.ic3{background:var(--gl);color:var(--ink)}
 .pc:hover{border-color:var(--ink)}
+
+/* v4: 기록 숨김, 각진 도형 */
+.btn.ghost:hover{background:var(--gl)}
+#t-log,#p-log,.plog{display:none!important}
+.card,.btn,.opt,.day,.pc,.pc .ic,.bui,.stat,.tag,.chip,.blk,.en input,.namebox input,select,textarea,details.gs,.fix,.ko{border-radius:2px!important}
+.bun,.day .st{border-radius:50%!important}
+.card{box-shadow:none}
+.bprog{height:4px;background:var(--line)}.bprog i{display:block;height:100%;background:var(--ink)}
+.bui.st2{border-color:var(--ink)}.bui.st2 .bun{background:var(--ink);color:var(--paper)}
+.bui.st1 .bus{color:var(--bad);font-weight:700}.bui.st1{border-color:var(--bad)}
+.bui .bun{background:var(--gl);color:var(--ink)}
 </style></head><body>
 <header><div class="wrap">
 <h1>영어 내신 연습</h1>
@@ -429,10 +440,14 @@ const bsave=()=>{try{localStorage.setItem('bk7bu',JSON.stringify(BS))}catch(e){}
 const nameOK=()=>{const n=$('nm');if(n.value.trim())return true;n.focus();n.placeholder='이름부터 입력!';n.style.outline='3px solid #ffe14d';window.scrollTo(0,0);return false};
 const push=o=>{try{send(o)}catch(e){}};
 let R=null;
-function buHome(){
- $('p-bu').innerHTML=`<div class="card"><span class="tag">날짜 상관없이</span><h2 style="font-size:20px;margin:6px 0 4px">수능빌드업 16지문</h2><p class="meta">지문당 8문제 (어휘 3 · 표현 1 · 문법 2 · 내용 일치 2). 내용 일치는 교재 지문을 보면서 풀어요.</p>
- <div class="bul">${BU.map((p,i)=>{const s=BS[i];return `<button class="bui${s?' did':''}" data-i="${i}"><span class="bun">${i+1}</span><span class="but">${esc(p.t)}</span><span class="bus">${s?`최고 ${s.best}% · ${s.n}회`:'안 풂'}</span></button>`}).join('')}</div></div>`;
- $('p-bu').querySelectorAll('.bui').forEach(b=>b.onclick=()=>buStart(+b.dataset.i,null))}
+const bst=i=>{const s=BS[i];if(!s)return 0;if(!s.wrong)s.wrong=[];return s.wrong.length?1:2};
+function buHome(){const done=BU.filter((_,i)=>bst(i)===2).length,wr=BU.filter((_,i)=>bst(i)===1).length;
+ $('p-bu').innerHTML=`<div class="card"><h2 style="font-size:20px;margin:0 0 4px">수능빌드업 16지문</h2><p class="meta">지문당 8문제. 내용 일치는 교재 지문을 보면서 풀어요.</p><div class="bprog"><i style="width:${done/16*100}%"></i></div><p class="note" style="margin:6px 0 14px">완료 ${done}/16${wr?` · 오답 남은 지문 ${wr}개`:''}</p>
+ <div class="bul">${BU.map((p,i)=>{const st=bst(i),s=BS[i];return `<button class="bui st${st}" data-i="${i}"><span class="bun">${st===2?'✓':i+1}</span><span class="but">${esc(p.t)}</span><span class="bus">${st===0?'시작 전':st===1?`오답 ${s.wrong.length}개`:'완료'}</span></button>`}).join('')}</div></div>`;
+ $('p-bu').querySelectorAll('.bui').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;bst(i)===1?buPick(i):buStart(i,null)})}
+function buPick(i){const w=BS[i].wrong;
+ $('p-bu').innerHTML=`<div class="card"><span class="tag">${esc(BU[i].t)}</span><h2 style="font-size:20px;margin:8px 0 12px">오답 ${w.length}개 남음</h2><button class="btn wide" id="bpw">오답만 풀기</button><button class="btn ghost wide" id="bpa" style="margin-top:8px">처음부터 다시</button><p class="note"><button class="back" id="bpb">‹ 목록</button></p></div>`;
+ $('bpw').onclick=()=>buStart(i,w.slice());$('bpa').onclick=()=>buStart(i,null);$('bpb').onclick=buHome}
 function buStart(pi,list){if(!nameOK())return;const qs=BU[pi].q;R={pi,list:list||qs.map((_,i)=>i),i:0,ok:0,wrong:[],t0:Date.now(),retry:!!list};buShow();$('p-bu').scrollIntoView({block:'start'})}
 function buShow(){const p=BU[R.pi],qi=R.list[R.i],q=p.q[qi];
  let body='',kind='';
@@ -455,7 +470,7 @@ function buShow(){const p=BU[R.pi],qi=R.list[R.i],q=p.q[qi];
    const got=R.fill.map(f=>R.bk[f]);let good=true;blks.forEach((b,i)=>{const ok=got[i]===q.a[i];if(!ok)good=false;b.classList.add(ok?'ok':'no')});$('bchk').classList.add('hidden');done(good,got.join(' / '),q.a.join(' / '))}}
  $('bnext').onclick=()=>{R.i++;R.i<R.list.length?buShow():buEnd()}}
 function buEnd(){const p=BU[R.pi],n=R.list.length,pct=Math.round(R.ok/n*100),min=Math.max(1,Math.round((Date.now()-R.t0)/6e4)),title='빌드업 '+p.t+(R.retry?' (틀린 것만)':'');
- if(!R.retry){const s=BS[R.pi]||{best:0,n:0};s.n++;s.best=Math.max(s.best,pct);s.last=pct;BS[R.pi]=s;bsave()}
+ {const s=BS[R.pi]||{n:0,wrong:[]};if(!s.wrong)s.wrong=[];if(R.retry){const c=R.list.filter(q=>!R.wrong.includes(q));s.wrong=s.wrong.filter(q=>!c.includes(q))}else{s.n=(s.n||0)+1;s.wrong=R.wrong.slice()}BS[R.pi]=s;bsave()}
  try{ST.logs.push({at:Date.now(),day:-1,title,full:true,ok:R.ok,nb:n,pct,min,wrong:[],rem:[]});save();renderLog()}catch(e){}
  push({type:'set',day:'',title,status:'완료',ok:R.ok,nb:n,pct,min,wrong:R.wrong.map(i=>`${i+1}번`).join(', '),rem:'',client:new Date().toLocaleString('ko-KR')});
  const w=R.wrong.slice(),pi=R.pi;
@@ -471,7 +486,7 @@ const tabs=['log','wrong','free','gram','bu'];
 const panel=t=>{tabs.forEach(x=>{$('t-'+x).classList.toggle('on',x===t);$('p-'+x).classList.toggle('hidden',x!==t)})};
 function sub(){const h=document.querySelector('#mission h2'),tg=document.querySelector('#mission .tag');if(h)$('m-text-s').textContent=(tg?tg.textContent+' · ':'')+h.textContent;
  let bs={};try{bs=JSON.parse(localStorage.getItem('bk7bu')||'{}')}catch(e){}const n=Object.keys(bs).length;$('m-bu-s').textContent=n?`16지문 중 ${n}개 풀었어요 · 날짜 상관없이`:'지문당 8문제 · 날짜 상관없이'}
-window.setMode=function(m,t){document.body.dataset.mode=m;if(m==='text')panel(t||'log');if(m==='gram')panel('gram');if(m==='bu')panel('bu');if(m==='pick'){panel(t||'none');sub()}window.scrollTo(0,0)};
+window.setMode=function(m,t){document.body.dataset.mode=m;if(m==='text')panel(t||'wrong');if(m==='gram')panel('gram');if(m==='bu')panel('bu');if(m==='pick'){panel(t||'none');sub()}window.scrollTo(0,0)};
 $('m-text').onclick=()=>setMode('text');$('m-gram').onclick=()=>setMode('gram');$('m-bu').onclick=()=>setMode('bu');
 $('m-log').onclick=()=>{setMode('pick','log');$('p-log').scrollIntoView({block:'start'})};
 $('mback').onclick=()=>setMode('pick');
