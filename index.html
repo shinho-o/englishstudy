@@ -326,7 +326,7 @@ async function pull(){const st=$('pullst');if(!SCRIPT_URL||!ST.name||S)return;st
   (d.items||[]).forEach(([l,res])=>{const id=LBL[l];if(id)ap(id,res==='정답')});
   (d.sets||[]).forEach(r=>{const [at,day,title,status,ok,nb,pct,min,wrong,rem]=r;logs.push({rem:String(rem||'').split(', ').map(x=>LBL[x]).filter(Boolean),at:at||Date.now(),day:typeof day==='number'?day-1:-1,title:String(title),full:status==='완료',ok:+ok||0,nb:+nb||0,pct:+pct||0,min:+min||0,wrong:String(wrong||'').split(', ').map(x=>LBL[x]).filter(Boolean)})});
   Q.forEach(q=>{if(q.type==='item'&&q.attempt==='첫 시도'&&LBL[q.item])ap(LBL[q.item],q.result==='정답');if(q.type==='set')logs.push({rem:String(q.rem||'').split(', ').map(x=>LBL[x]).filter(Boolean),at:Date.now(),day:typeof q.day==='number'?q.day-1:-1,title:q.title,full:q.status==='완료',ok:q.ok,nb:q.nb,pct:q.pct,min:q.min,wrong:String(q.wrong||'').split(', ').map(x=>LBL[x]).filter(Boolean)})});
-  logs.sort((a,b)=>a.at-b.at);ST.item=item;ST.logs=logs;save();st.textContent=`기록 불러옴 ✓ (${logs.length}회)`;refresh(true)}
+  logs.sort((a,b)=>a.at-b.at);ST.item=item;ST.logs=logs;save();try{if(window.buSync)buSync((d.sets||[]).map(r=>({title:String(r[2]),wrong:String(r[8]||'')})).concat(Q.filter(q=>q.type==='set').map(q=>({title:String(q.title),wrong:String(q.wrong||'')}))))}catch(e){}st.textContent=`기록 불러옴 ✓ (${logs.length}회)`;refresh(true)}
  catch(e){st.textContent='기록을 못 불러왔어요 (이 기기 기록으로 진행)'}}
 function refresh(keep){syncUI();renderDays();renderMission();renderLog();renderWrong();if(!keep)show('home')}
 freeOpts();refresh();flush();pull();
@@ -476,6 +476,10 @@ function buEnd(){const p=BU[R.pi],n=R.list.length,pct=Math.round(R.ok/n*100),min
  const w=R.wrong.slice(),pi=R.pi;
  $('p-bu').innerHTML=`<div class="card"><span class="tag">${esc(p.t)} 끝</span><div class="stats"><div class="stat"><b>${pct}%</b><small>정답률</small></div><div class="stat"><b>${R.ok}/${n}</b><small>맞힌 문제</small></div><div class="stat"><b>${min}분</b><small>걸린 시간</small></div></div>${w.length?`<button class="btn wide" id="bre">틀린 ${w.length}문제 다시</button>`:'<p class="msg ok">전부 맞혔어요!</p>'}<div class="row" style="margin-top:8px">${pi+1<BU.length?`<button class="btn" id="bnx" style="flex:1">다음 지문 (${pi+2})</button>`:''}<button class="btn ghost" id="bls" style="flex:1">목록</button></div></div>`;
  if(w.length)$('bre').onclick=()=>buStart(pi,w);if($('bnx'))$('bnx').onclick=()=>buStart(pi+1,null);$('bls').onclick=buHome}
+window.buSync=function(list){const got={};
+ list.forEach(x=>{if(!x.title.startsWith('빌드업 '))return;const retry=x.title.includes('(틀린 것만)');const nm=x.title.replace('빌드업 ','').replace(' (틀린 것만)','').trim();const i=BU.findIndex(p=>p.t===nm);if(i<0)return;
+  const w=[...x.wrong.matchAll(/(\d+)번/g)].map(m=>+m[1]-1);const s=got[i]||(got[i]={n:0,wrong:[]});if(retry){if(s.n)s.wrong=w}else{s.n++;s.wrong=w}});
+ Object.keys(got).forEach(i=>{if(got[i].n)BS[i]=got[i]});bsave();if($('p-bu').querySelector('.bul'))buHome()};
 buHome();
 }
 </script>
