@@ -110,6 +110,14 @@ body:not([data-mode=text]) header p{display:none}
 .namebox label{white-space:nowrap}
 body[data-mode=text] #t-gram,body[data-mode=text] #t-bu{display:none}
 body[data-mode=pick] #p-gram,body[data-mode=pick] #p-bu,body[data-mode=pick] #p-wrong,body[data-mode=pick] #p-free{display:none!important}
+
+/* v3 올블랙 미니멀 */
+:root{--bg:light-dark(#f5f5f5,#0a0a0a);--paper:light-dark(#ffffff,#161616);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#737373,#a3a3a3);--line:light-dark(#e5e5e5,#2a2a2a);--g:light-dark(#111111,#f2f2f2);--gd:light-dark(#333333,#d4d4d4);--gl:light-dark(#f0f0f0,#232323);--hi:light-dark(#c8c8c8,#5a5a5a)}
+.btn{color:var(--paper)}.btn:hover{background:var(--gd)}.btn.ghost{color:var(--ink)}
+.day.done .st{color:var(--paper)}.bui.did .bun{color:var(--paper)}
+.fix{background:var(--gl)!important;color:var(--ink)!important}
+.ic1,.ic2,.ic3{background:var(--gl);color:var(--ink)}
+.pc:hover{border-color:var(--ink)}
 </style></head><body>
 <header><div class="wrap">
 <h1>영어 내신 연습</h1>
