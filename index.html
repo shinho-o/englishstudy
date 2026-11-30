@@ -71,9 +71,48 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 @media(max-width:480px){.day small{font-size:10px}.day b{font-size:13px}.en{font-size:18px}.stat b{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 .bul{display:grid;gap:8px;margin-top:6px}.bui{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:52px;cursor:pointer}.bui.did{border-color:var(--g)}.bun{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--okbg);color:var(--g);font-weight:700}.bui.did .bun{background:var(--g);color:#fff}.but{flex:1;font-weight:700}.bus{font-size:12px;color:var(--mute)}.blk{font:600 17px 'Source Serif 4',Georgia,serif;min-height:40px;padding:2px 10px;margin:2px;border-radius:8px;border:1.5px dashed var(--g);background:light-dark(#f2f8f4,#1d2c25);color:var(--ink);cursor:pointer}.blk.on{box-shadow:0 0 0 3px var(--hi)}.blk.fl{border-style:solid}.blk.ok{border-color:var(--g);background:var(--okbg)}.blk.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+
+/* v2 palette + 시작 화면 */
+:root{--bg:light-dark(#f3f4f8,#0e1117);--paper:light-dark(#ffffff,#171b24);--ink:light-dark(#171a23,#e8eaf0);--mute:light-dark(#687083,#9aa3b5);--line:light-dark(#e2e5ec,#2a3040);--g:light-dark(#3b5bdb,#7b93ff);--gd:light-dark(#2c46b8,#9aadff);--gl:light-dark(#edf1ff,#1d2540);--hi:#ffc83d;--ok:light-dark(#1f9d55,#4ade80);--okbg:light-dark(#e7f6ec,#14301f);--bad:light-dark(#d93f3f,#ff7b7b);--badbg:light-dark(#fdecec,#3a1c1c)}
+header{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);padding:18px 0 16px}
+header p{color:var(--mute);opacity:1}
+h1{font-size:clamp(24px,6vw,30px)}
+.namebox input{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.namebox input::placeholder{color:var(--mute)}
+#pullst{color:var(--mute)}
+.days{margin:14px 0 14px}
+.day{border-radius:14px}.day.today{border:2px solid var(--g)}.day.sel{box-shadow:0 0 0 3px var(--gl);border-color:var(--g)}
+.card{border-radius:18px;box-shadow:0 1px 2px rgba(20,24,40,.04)}
+.tag{background:var(--gl);color:var(--g)}
+.ko{border-left-color:var(--g)}
+.en input{background:var(--gl)}
+.en input.ok,.opt.ok,.blk.ok{border-color:var(--ok)!important;background:var(--okbg)!important;color:var(--ink)}
+.msg.ok{color:var(--ok)}
+.chip{border-color:var(--g);color:var(--g)}
+.blk{background:var(--gl);border-color:var(--g)}
+.bun{background:var(--gl)}
+.stat{background:var(--bg)}
+.tabs button.on{border-color:var(--g)}
+.pick{display:grid;gap:12px;margin:16px 0 6px}
+.pc{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:18px 16px;border-radius:18px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font:inherit;color:var(--ink);min-height:84px}
+.pc:hover{border-color:var(--g)}
+.pc .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:18px}
+.pc .tx{flex:1}.pc b{display:block;font-size:18px;line-height:1.3}.pc small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.pc .ar{color:var(--mute);font-size:22px}
+.ic1{background:var(--gl);color:var(--g)}.ic2{background:light-dark(#fff3d6,#3a2d10);color:light-dark(#b7791f,#ffc83d)}.ic3{background:light-dark(#e6f6ee,#12301f);color:light-dark(#1f8a57,#4ade80)}
+.back{appearance:none;background:none;border:0;color:var(--mute);font:inherit;font-weight:700;padding:8px 0;margin:6px 0;cursor:pointer;min-height:44px}
+.back:hover{color:var(--ink)}
+.plog{text-align:center;margin-top:6px}.plog button{appearance:none;background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px}
+body[data-mode=pick] #days,body[data-mode=pick] #mission,body[data-mode=pick] .tabs,body[data-mode=pick] .back{display:none}
+body:not([data-mode=pick]) #pick{display:none}
+body[data-mode=gram] #days,body[data-mode=gram] #mission,body[data-mode=gram] .tabs,body[data-mode=bu] #days,body[data-mode=bu] #mission,body[data-mode=bu] .tabs{display:none}
+body:not([data-mode=text]) header p{display:none}
+.namebox label{white-space:nowrap}
+body[data-mode=text] #t-gram,body[data-mode=text] #t-bu{display:none}
+body[data-mode=pick] #p-gram,body[data-mode=pick] #p-bu,body[data-mode=pick] #p-wrong,body[data-mode=pick] #p-free{display:none!important}
 </style></head><body>
 <header><div class="wrap">
-<h1>내신 빈칸 <mark>7일</mark></h1>
+<h1>영어 내신 연습</h1>
 <p>영어I 2과 · 영어II 3과 매일 같이 · 2회차 · 11/30(월) ~ 12/6(일)</p>
 <div class="namebox"><label for="nm">이름</label><input id="nm" placeholder="이름 입력" autocomplete="off"><span id="pullst" style="font-size:13px;opacity:.9"></span></div>
 </div></header>
@@ -81,6 +120,12 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 <div class="days" id="days"></div>
 
 <section id="home">
+<div id="pick"><div class="pick">
+<button class="pc" id="m-text"><span class="ic ic1">본문</span><span class="tx"><b>교과서 지문 빈칸</b><small id="m-text-s">영어I 2과 · 영어II 3과 7일 플랜</small></span><span class="ar">›</span></button>
+<button class="pc" id="m-gram"><span class="ic ic2">문법</span><span class="tx"><b>문법</b><small>두 과 문법 정리 + 어법 퀴즈</small></span><span class="ar">›</span></button>
+<button class="pc" id="m-bu"><span class="ic ic3">16</span><span class="tx"><b>수능빌드업 16지문</b><small id="m-bu-s">지문당 8문제 · 날짜 상관없이</small></span><span class="ar">›</span></button>
+</div><div class="plog"><button id="m-log">전체 기록 보기</button></div></div>
+<button class="back" id="mback">‹ 처음으로</button>
 <div class="card mission" id="mission"></div>
 <div class="tabs" role="tablist"><button id="t-bu" class="on">빌드업 16지문</button><button id="t-gram">문법</button><button id="t-log">기록</button><button id="t-wrong">오답 문장</button><button id="t-free">자유 연습</button></div>
 <div id="p-log" class="hidden"></div>
@@ -409,6 +454,21 @@ function buEnd(){const p=BU[R.pi],n=R.list.length,pct=Math.round(R.ok/n*100),min
  $('p-bu').innerHTML=`<div class="card"><span class="tag">${esc(p.t)} 끝</span><div class="stats"><div class="stat"><b>${pct}%</b><small>정답률</small></div><div class="stat"><b>${R.ok}/${n}</b><small>맞힌 문제</small></div><div class="stat"><b>${min}분</b><small>걸린 시간</small></div></div>${w.length?`<button class="btn wide" id="bre">틀린 ${w.length}문제 다시</button>`:'<p class="msg ok">전부 맞혔어요!</p>'}<div class="row" style="margin-top:8px">${pi+1<BU.length?`<button class="btn" id="bnx" style="flex:1">다음 지문 (${pi+2})</button>`:''}<button class="btn ghost" id="bls" style="flex:1">목록</button></div></div>`;
  if(w.length)$('bre').onclick=()=>buStart(pi,w);if($('bnx'))$('bnx').onclick=()=>buStart(pi+1,null);$('bls').onclick=buHome}
 buHome();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const tabs=['log','wrong','free','gram','bu'];
+const panel=t=>{tabs.forEach(x=>{$('t-'+x).classList.toggle('on',x===t);$('p-'+x).classList.toggle('hidden',x!==t)})};
+function sub(){const h=document.querySelector('#mission h2'),tg=document.querySelector('#mission .tag');if(h)$('m-text-s').textContent=(tg?tg.textContent+' · ':'')+h.textContent;
+ let bs={};try{bs=JSON.parse(localStorage.getItem('bk7bu')||'{}')}catch(e){}const n=Object.keys(bs).length;$('m-bu-s').textContent=n?`16지문 중 ${n}개 풀었어요 · 날짜 상관없이`:'지문당 8문제 · 날짜 상관없이'}
+window.setMode=function(m,t){document.body.dataset.mode=m;if(m==='text')panel(t||'log');if(m==='gram')panel('gram');if(m==='bu')panel('bu');if(m==='pick'){panel(t||'none');sub()}window.scrollTo(0,0)};
+$('m-text').onclick=()=>setMode('text');$('m-gram').onclick=()=>setMode('gram');$('m-bu').onclick=()=>setMode('bu');
+$('m-log').onclick=()=>{setMode('pick','log');$('p-log').scrollIntoView({block:'start'})};
+$('mback').onclick=()=>setMode('pick');
+const d=$('days');d.parentNode.insertBefore($('mback'),d);
+setMode('pick');
 }
 </script>
 </body></html>
