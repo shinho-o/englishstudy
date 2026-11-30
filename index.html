@@ -81,8 +81,8 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 
 <section id="home">
 <div class="card mission" id="mission"></div>
-<div class="tabs" role="tablist"><button id="t-log" class="on">기록</button><button id="t-wrong">오답 문장</button><button id="t-free">자유 연습</button><button id="t-gram">문법</button></div>
-<div id="p-log"></div>
+<div class="tabs" role="tablist"><button id="t-gram" class="on">문법</button><button id="t-log">기록</button><button id="t-wrong">오답 문장</button><button id="t-free">자유 연습</button></div>
+<div id="p-log" class="hidden"></div>
 <div id="p-wrong" class="hidden"></div>
 <div id="p-free" class="hidden card">
 <label class="f" for="fr">범위</label><select id="fr"></select>
@@ -91,7 +91,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 <div style="margin-top:14px"><button class="btn wide" id="fgo">연습 시작</button></div>
 <p class="note">자유 연습도 기록에 남지만 그날 목표 완료로는 치지 않아요.</p>
 </div>
-<div id="p-gram" class="hidden">
+<div id="p-gram">
 <div class="card" id="gq"></div>
 <div id="gnotes" style="margin-top:14px"></div>
 </div>
