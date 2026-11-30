@@ -73,7 +73,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 </style></head><body>
 <header><div class="wrap">
 <h1>내신 빈칸 <mark>7일</mark></h1>
-<p>영어I 2과 · 영어II 3과 매일 같이 · 11/24(화) ~ 11/30(월)</p>
+<p>영어I 2과 · 영어II 3과 매일 같이 · 2회차 · 11/30(월) ~ 12/6(일)</p>
 <div class="namebox"><label for="nm">이름</label><input id="nm" placeholder="이름 입력" autocomplete="off"><span id="pullst" style="font-size:13px;opacity:.9"></span></div>
 </div></header>
 <div class="wrap">
@@ -133,7 +133,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 // ▼ Apps Script 웹 앱 주소를 따옴표 안에 붙여넣으세요
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwpteUk5camOdU-zKVjDDBKklzXzvOS7sVR7oPQoMk2K2fKopfzXAFjykHvZoacRJEn/exec';
 {
-const START=new Date(2026,10,24);
+const START=new Date(2026,10,30);
 const WD=['일','월','화','수','목','금','토'];
 const BOOK=['영어I','영어II'],SEC=['본문','외'];
 // build items
@@ -144,14 +144,14 @@ const cntSec=(b,s)=>ITEMS.filter(i=>i.b===b&&i.s===s).length;
 const A0=cntSec(0,0),A1=cntSec(0,1),B0=cntSec(1,0),B1=cntSec(1,1);
 const mix=(...r)=>r.flat();
 const prevWeak=(ids,n)=>shuffle(ITEMS.filter(i=>weak(i.id)&&!ids.includes(i.id)).map(i=>i.id)).slice(0,n);
-let PREV=new Set(),PREV_USE=new Set();const withPrev=ids=>{const p=prevWeak(ids,999).sort(byOrder);PREV=new Set(p);return p.concat(ids)};
+let PREV=new Set(),PREV_USE=new Set();const withPrev=ids=>{const p=prevWeak(ids,15).sort(byOrder);PREV=new Set(p);return p.concat(ids)};
 const PLAN=[
- {ch:1,t:`영어I 본문 1–17 · 영어II 본문 1–14`,ids:()=>mix(rng(0,0,1,17),rng(1,0,1,14)),n:31},
- {ch:1,t:`영어I 본문 18–34 · 영어II 본문 15–28`,ids:()=>withPrev(mix(rng(0,0,18,34),rng(1,0,15,28))),n:31,p:1},
- {ch:1,t:`영어I 본문 35–51 · 영어II 본문 29–42`,ids:()=>withPrev(mix(rng(0,0,35,51),rng(1,0,29,42))),n:31,p:1},
- {ch:1,t:`영어I 본문 52–${A0}+본문 외 · 영어II 본문 43–${B0}+본문 외`,ids:()=>withPrev(mix(rng(0,0,52,A0),rng(0,1,1,A1),rng(1,0,43,B0),rng(1,1,1,B1))),n:A0-51+A1+B0-42+B1,p:1},
+ {ch:1,t:`영어II 본문 1–14 · 영어I 본문 35–46`,ids:()=>withPrev(mix(rng(1,0,1,14),rng(0,0,35,46))),n:26,p:1},
+ {ch:1,t:`영어I 본문 47–${A0} · 영어II 본문 29–41`,ids:()=>withPrev(mix(rng(0,0,47,A0),rng(1,0,29,41))),n:A0-46+13,p:1},
+ {ch:1,t:`영어II 본문 42–${B0} · 두 과 본문 외 지문`,ids:()=>withPrev(mix(rng(1,0,42,B0),rng(0,1,1,A1),rng(1,1,1,B1))),n:B0-41+A1+B1,p:1},
  {ch:1,t:`두 단원 오답 복습 30문장`,ids:()=>reviewAll(30),n:30,rev:1},
- {t:`두 단원 전체 랜덤 30문장`,ids:()=>reviewAll(30,10),n:30,rev:1},
+ {ch:1,t:`두 단원 전체 랜덤 30문장`,ids:()=>reviewAll(30,10),n:30,rev:1},
+ {t:`오답 + 랜덤 30문장`,ids:()=>reviewAll(30,20),n:30,rev:1},
  {t:`최종 테스트 30문장`,ids:()=>finalSet(),n:30,test:1}
 ];
 const lab=i=>`${BOOK[i.b]} ${SEC[i.s]} ${i.n}`;
@@ -174,10 +174,10 @@ function reviewAll(n,maxWeak=n){const w=shuffle(ITEMS.filter(i=>weak(i.id)).map(
 function finalSet(){const w=shuffle(ITEMS.filter(i=>weak(i.id)).map(i=>i.id));const rest=shuffle(ITEMS.filter(i=>!w.includes(i.id)).map(i=>i.id));return shuffle(w.slice(0,15).concat(rest).slice(0,30))}
 const byOrder=(x,y)=>ITEMS.indexOf(BY[x])-ITEMS.indexOf(BY[y]);
 const dayIdx=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/864e5);
-const dateOf=k=>new Date(2026,10,24+k);
+const dateOf=k=>new Date(2026,10,30+k);
 const md=d=>`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
 const hm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-const dayDone=k=>ST.logs.some(l=>l.day===k&&l.full);
+const dayDone=k=>ST.logs.some(l=>l.day===k&&l.at>=START.getTime()&&l.full);
 let sel=Math.min(Math.max(dayIdx(new Date()),0),6);
 const $=id=>document.getElementById(id);
 const show=v=>['home','play','done'].forEach(x=>$(x).classList.toggle('hidden',x!==v));
@@ -185,13 +185,13 @@ const show=v=>['home','play','done'].forEach(x=>$(x).classList.toggle('hidden',x
 function renderDays(){const t=dayIdx(new Date());$('days').innerHTML=PLAN.map((p,k)=>{const d=dateOf(k);return `<button class="day${dayDone(k)?' done':''}${k===t?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${k+1}일차 ${md(d)}"><small>${k+1}일차</small><b>${d.getMonth()+1}/${d.getDate()}</b><small>${WD[d.getDay()]}</small><span class="st">${dayDone(k)?'✓':''}</span></button>`}).join('');
  $('days').querySelectorAll('.day').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;renderDays();renderMission()})}
 function renderMission(){const p=PLAN[sel],t=dayIdx(new Date()),d=dateOf(sel);const done=dayDone(sel);const streak=(()=>{let s=0;for(let k=Math.min(t,6);k>=0;k--){if(dayDone(k))s++;else if(k<t)break}return s})();
- const desc=p.test?'틀려도 다시 안 나와요. 실전처럼 한 번에.':p.rev?(sel===4?'지금까지 틀린 문장 먼저, 모자라면 랜덤으로 채워요. 틀린 건 맞을 때까지 다시 나와요.':'두 단원 전체에서 랜덤, 오답 문장도 일부 섞여요.'):'두 단원을 조금씩. 틀린 문장은 끝에 다시 나와서 전부 맞혀야 완료.'+(p.p?` 전날까지 틀린 문장 ${ITEMS.filter(i=>weak(i.id)).length}개가 앞에 먼저 나와요.`:'');
+ const desc=p.test?'틀려도 다시 안 나와요. 실전처럼 한 번에.':p.rev?(sel===3?'지금까지 틀린 문장 먼저, 모자라면 랜덤으로 채워요. 틀린 건 맞을 때까지 다시 나와요.':sel===5?'오답 문장 최대 20개 + 나머지 랜덤. 해석 없이 직접 쳐요.':'두 단원 전체에서 랜덤, 오답 문장도 일부 섞여요.'):'두 단원을 조금씩. 틀린 문장은 끝에 다시 나와서 전부 맞혀야 완료.'+(p.p?` 지금까지 틀린 문장 ${Math.min(15,ITEMS.filter(i=>weak(i.id)).length)}개가 앞에 먼저 나와요.`:'');
  const nb=p.n;const modeTxt=p.ch?'선택형: 보기에서 골라 채우기':'타이핑: 한글 해석 없이 직접 쳐서 채우기';
- const best=ST.logs.filter(l=>l.day===sel&&l.full).sort((a,b)=>b.pct-a.pct)[0];
+ const best=ST.logs.filter(l=>l.day===sel&&l.full&&l.at>=START.getTime()).sort((a,b)=>b.pct-a.pct)[0];
  $('mission').innerHTML=`<span class="tag">${sel+1}일차 · ${md(d)}${sel===t?' · 오늘':''}</span><h2>${esc(p.t)}</h2><p class="meta"><b>${modeTxt}</b><br>${p.rev||p.test?`${nb}문장`:`새 문장 ${nb}개${p.p?' + 복습':''}`} · ${desc}</p>
  <div class="stats"><div class="stat"><b>${done?'완료':'아직'}</b><small>이날 목표</small></div><div class="stat"><b>${streak}일</b><small>연속 달성</small></div><div class="stat"><b>${best?best.pct+'%':'–'}</b><small>이날 최고 첫 정답률</small></div></div>
  <button class="btn wide" id="go">${done?'한 번 더 하기':'시작하기'}</button>${saveOK?'':'<p class="note">이 브라우저(시크릿 모드 등)에서는 내 기록이 저장되지 않아요. 선생님께는 전송돼요.</p>'}`;
- const last=ST.logs.filter(l=>l.day===sel).sort((a,b)=>a.at-b.at).pop();const resume=last&&!last.full&&last.rem&&last.rem.length?last.rem:null;
+ const last=ST.logs.filter(l=>l.day===sel&&l.at>=START.getTime()).sort((a,b)=>a.at-b.at).pop();const resume=last&&!last.full&&last.rem&&last.rem.length?last.rem:null;
  if(resume){$('go').textContent=`이어서 하기 (남은 ${resume.length}문장)`;$('go').insertAdjacentHTML('afterend','<button class="btn ghost wide" id="go0" style="margin-top:8px">처음부터 다시</button>');$('go0').onclick=()=>start(p.ids(),{day:sel,title:`${sel+1}일차 ${p.t}${p.ch?' (선택형)':' (타이핑)'}`,test:!!p.test,ch:!!p.ch,noko:!p.ch});$('go').onclick=()=>start(resume.filter(id=>BY[id]),{day:sel,title:`${sel+1}일차 ${p.t}${p.ch?' (선택형)':' (타이핑)'} · 이어서`,test:!!p.test,ch:!!p.ch,noko:!p.ch});return}
  $('go').onclick=()=>start(p.ids(),{day:sel,title:`${sel+1}일차 ${p.t}${p.ch?' (선택형)':' (타이핑)'}`,test:!!p.test,ch:!!p.ch,noko:!p.ch})}
 function renderLog(){const L=ST.logs.slice().reverse();$('p-log').innerHTML=L.length?`<ul class="log">${L.map(l=>{const d=new Date(l.at);return `<li><span class="pct">${l.pct}%</span><b>${esc(md(d))} ${hm(d)}</b> · ${esc(l.title)}<br><span class="s">첫 정답 ${l.ok}/${l.nb} · ${l.min}분${l.full?'':' · 중간에 그만둠'}${l.wrong.length?` · 틀린 문장 ${l.wrong.length}개`:''}</span></li>`}).join('')}</ul><div class="row" style="margin-top:12px"><button class="btn ghost" id="ball">전체 기록 복사</button><span class="confirm" id="rst"><button class="btn ghost" id="brst">기록 초기화</button></span></div><p class="msg ok" id="lmsg"></p>`:'<p class="note">아직 기록이 없어요. 오늘 목표부터 시작해 보세요.</p>';
@@ -210,7 +210,7 @@ let S=null;
 function start(ids,o){PREV_USE=PREV;PREV=new Set();if(!ST.name){$('nm').focus();$('nm').placeholder='이름부터 입력!';$('nm').style.outline='3px solid #ffe14d';window.scrollTo(0,0);return}$('nm').style.outline='';S={okSet:new Set(),prev:PREV_USE,ids,queue:ids.slice(),o,t0:Date.now(),first:{},hinted:{},done:0,cur:null,checked:false};show('play');next()}
 function next(){if(!S.queue.length)return finish(true);S.cur=S.queue.shift();S.checked=false;const it=BY[S.cur];
  const isRe=S.first[S.cur]!==undefined;
- $('qlab').textContent=lab(it)+(S.prev&&S.prev.has(S.cur)?' · 어제 틀린 문장':'')+(isRe?' · 다시':'');$('qcnt').textContent=`${S.done}/${S.ids.length} 완료${S.queue.length&&!S.o.test?` · 남은 재도전 ${S.queue.filter(x=>S.first[x]!==undefined).length}`:''}`;
+ $('qlab').textContent=lab(it)+(S.prev&&S.prev.has(S.cur)?' · 지난 오답':'')+(isRe?' · 다시':'');$('qcnt').textContent=`${S.done}/${S.ids.length} 완료${S.queue.length&&!S.o.test?` · 남은 재도전 ${S.queue.filter(x=>S.first[x]!==undefined).length}`:''}`;
  $('qbar').style.width=(S.done/S.ids.length*100)+'%';$('qko').textContent=it.ko;$('qko').classList.toggle('hidden',!!S.o.noko);
  let k=0;$('qen').innerHTML=it.seg.map(x=>typeof x==='object'?`<input data-k="${k++}" aria-label="빈칸 ${k}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:${x.a.split(' ').length*9+3}ch">`:esc(x)).join('');
  $('qmsg').textContent='';$('qmsg').className='msg';$('bgo').textContent='확인';$('bhint').disabled=false;$('bhint').style.opacity=1;$('qnote').textContent=S.o.ch?'보기를 누르면 빈칸에 순서대로 들어가요. 채운 빈칸을 누르면 지워져요.':S.o.test?'테스트: 힌트를 쓰면 틀린 걸로 쳐요.':'';
