@@ -329,7 +329,7 @@ $('nm').value=ST.name||'';$('nm').oninput=()=>{ST.name=$('nm').value.trim();save
 const LBL={};ITEMS.forEach(i=>LBL[lab(i)]=i.id);
 async function pull(){const st=$('pullst');if(!SCRIPT_URL||!ST.name||S)return;st.textContent='기록 불러오는 중…';
  try{const r=await fetch(SCRIPT_URL+'?name='+encodeURIComponent(ST.name));const d=await r.json();if(S)return;
-  const item={},logs=[];const ap=(id,good)=>{const t=item[id]||(item[id]={w:0,k:0});if(good)t.k++;else{t.w++;t.k=0}};
+  const item={},logs=[];const ap=(id,good)=>{const t=item[id]||(item[id]={w:0,k:0,f:good?1:0});if(good)t.k++;else{t.w++;t.k=0}};
   (d.items||[]).forEach(([l,res])=>{const id=LBL[l];if(id)ap(id,res==='정답')});
   (d.sets||[]).forEach(r=>{const [at,day,title,status,ok,nb,pct,min,wrong,rem]=r;logs.push({rem:String(rem||'').split(', ').map(x=>LBL[x]).filter(Boolean),at:at||Date.now(),day:typeof day==='number'?day-1:-1,title:String(title),full:status==='완료',ok:+ok||0,nb:+nb||0,pct:+pct||0,min:+min||0,wrong:String(wrong||'').split(', ').map(x=>LBL[x]).filter(Boolean)})});
   Q.forEach(q=>{if(q.type==='item'&&q.attempt==='첫 시도'&&LBL[q.item])ap(LBL[q.item],q.result==='정답');if(q.type==='set')logs.push({rem:String(q.rem||'').split(', ').map(x=>LBL[x]).filter(Boolean),at:Date.now(),day:typeof q.day==='number'?q.day-1:-1,title:q.title,full:q.status==='완료',ok:q.ok,nb:q.nb,pct:q.pct,min:q.min,wrong:String(q.wrong||'').split(', ').map(x=>LBL[x]).filter(Boolean)})});
@@ -497,8 +497,8 @@ const $=id=>document.getElementById(id);
 const tabs=['log','wrong','free','gram','bu','lv'];
 const panel=t=>{tabs.forEach(x=>{$('t-'+x).classList.toggle('on',x===t);$('p-'+x).classList.toggle('hidden',x!==t)})};
 function sub(){const h=document.querySelector('#mission h2'),tg=document.querySelector('#mission .tag');if(h)$('m-text-s').textContent=(tg?tg.textContent+' · ':'')+h.textContent;
- const row=(t,p,a)=>`<span class="pr"><em>${t}</em><span class="pb"><i style="width:${p}%"></i></span><b>${p}%</b><span class="pa">정답률 ${a==null?'–':a+'%'}</span></span>`;
- try{const ST=window.__ST(),IT=window.__ITEMS;$('m-text-p').innerHTML=[['영어I 2과',0],['영어II 3과',1]].map(([t,b])=>{const all=IT.filter(i=>i.b===b),seen=all.filter(i=>ST.item[i.id]),ok=seen.filter(i=>ST.item[i.id].k>0);return row(t,Math.round(seen.length/all.length*100),seen.length?Math.round(ok.length/seen.length*100):null)}).join('');
+ const row=(t,p,a)=>`<span class="pr"><em>${t}</em><span class="pb"><i style="width:${p}%"></i></span><b>${p}%</b><span class="pa">첫 시도 ${a==null?'–':a+'%'}</span></span>`;
+ try{const ST=window.__ST(),IT=window.__ITEMS;$('m-text-p').innerHTML=[['영어I 2과',0],['영어II 3과',1]].map(([t,b])=>{const all=IT.filter(i=>i.b===b),seen=all.filter(i=>ST.item[i.id]),ok=seen.filter(i=>{const x=ST.item[i.id];return x.f!=null?x.f===1:x.k>0});return row(t,Math.round(seen.length/all.length*100),seen.length?Math.round(ok.length/seen.length*100):null)}).join('');
   const g=ST.logs.filter(l=>String(l.title).startsWith('어법 퀴즈')&&!String(l.title).includes('틀린'));const gl=g[g.length-1];$('m-gram-p').innerHTML=row('어법 퀴즈',g.length?100:0,gl?gl.pct:null)}catch(e){}
  let bs={};try{bs=JSON.parse(localStorage.getItem('bk7bu')||'{}')}catch(e){}const ks=Object.keys(bs),ps=ks.map(k=>bs[k].p).filter(x=>x!=null);
  $('m-bu-s').textContent='지문당 8문제 · 날짜 상관없이';$('m-bu-p').innerHTML=row('16지문',Math.round(ks.length/16*100),ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null)}
