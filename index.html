@@ -134,6 +134,7 @@ body[data-mode=pick] #p-gram,body[data-mode=pick] #p-bu,body[data-mode=pick] #p-
 .lvs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}.lvs div{background:var(--bg);text-align:center;padding:8px 2px}.lvs b{display:block;font-size:20px}.lvs small{font-size:11px;color:var(--mute)}
 .lv2{line-height:2.2}.lin{font:inherit;font-size:16px;border:0;border-bottom:2px solid var(--ink);background:var(--gl);padding:2px 4px;color:var(--ink);border-radius:0!important}.lin.ok{border-color:var(--ok);background:var(--okbg)}.lin.no{border-color:var(--bad);background:var(--badbg);color:var(--bad);width:auto!important}
 .lvline{min-height:96px;border:1px solid var(--line);padding:10px;margin-top:10px;line-height:2;background:var(--paper)}.lvline .ph{color:var(--mute);font-size:14px}.lw{display:inline-block;padding:0 4px;border-bottom:2px solid var(--ink);margin:2px}.lw.bad{border-color:var(--bad);color:var(--bad)}
+.pst{display:block;margin-top:8px}.pr{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px}.pr em{font-style:normal;width:62px;color:var(--mute);flex:none}.pb{flex:1;height:6px;background:var(--line);position:relative}.pb i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.pr b{width:38px;text-align:right;font-weight:700;font-size:13px!important;display:inline!important}.pa{width:74px;text-align:right;color:var(--mute)}
 </style></head><body>
 <header><div class="wrap">
 <h1>영어 내신 연습</h1>
@@ -145,9 +146,9 @@ body[data-mode=pick] #p-gram,body[data-mode=pick] #p-bu,body[data-mode=pick] #p-
 
 <section id="home">
 <div id="pick"><div class="pick">
-<button class="pc" id="m-text"><span class="ic ic1">본문</span><span class="tx"><b>교과서 지문 빈칸</b><small id="m-text-s">영어I 2과 · 영어II 3과 7일 플랜</small></span><span class="ar">›</span></button>
-<button class="pc" id="m-gram"><span class="ic ic2">문법</span><span class="tx"><b>문법</b><small>두 과 문법 정리 + 어법 퀴즈</small></span><span class="ar">›</span></button>
-<button class="pc" id="m-bu"><span class="ic ic3">16</span><span class="tx"><b>수능빌드업 16지문</b><small id="m-bu-s">지문당 8문제 · 날짜 상관없이</small></span><span class="ar">›</span></button>
+<button class="pc" id="m-text"><span class="ic ic1">본문</span><span class="tx"><b>교과서 지문 빈칸</b><small id="m-text-s">영어I 2과 · 영어II 3과 7일 플랜</small><span class="pst" id="m-text-p"></span></span><span class="ar">›</span></button>
+<button class="pc" id="m-gram"><span class="ic ic2">문법</span><span class="tx"><b>문법</b><small>두 과 문법 정리 + 어법 퀴즈</small><span class="pst" id="m-gram-p"></span></span><span class="ar">›</span></button>
+<button class="pc" id="m-bu"><span class="ic ic3">16</span><span class="tx"><b>수능빌드업 16지문</b><small id="m-bu-s">지문당 8문제 · 날짜 상관없이</small><span class="pst" id="m-bu-p"></span></span><span class="ar">›</span></button>
 </div><div class="plog"><button id="m-log">전체 기록 보기</button></div></div>
 <button class="back" id="mback">‹ 처음으로</button>
 <div class="card mission" id="mission"></div>
@@ -332,9 +333,10 @@ async function pull(){const st=$('pullst');if(!SCRIPT_URL||!ST.name||S)return;st
   (d.items||[]).forEach(([l,res])=>{const id=LBL[l];if(id)ap(id,res==='정답')});
   (d.sets||[]).forEach(r=>{const [at,day,title,status,ok,nb,pct,min,wrong,rem]=r;logs.push({rem:String(rem||'').split(', ').map(x=>LBL[x]).filter(Boolean),at:at||Date.now(),day:typeof day==='number'?day-1:-1,title:String(title),full:status==='완료',ok:+ok||0,nb:+nb||0,pct:+pct||0,min:+min||0,wrong:String(wrong||'').split(', ').map(x=>LBL[x]).filter(Boolean)})});
   Q.forEach(q=>{if(q.type==='item'&&q.attempt==='첫 시도'&&LBL[q.item])ap(LBL[q.item],q.result==='정답');if(q.type==='set')logs.push({rem:String(q.rem||'').split(', ').map(x=>LBL[x]).filter(Boolean),at:Date.now(),day:typeof q.day==='number'?q.day-1:-1,title:q.title,full:q.status==='완료',ok:q.ok,nb:q.nb,pct:q.pct,min:q.min,wrong:String(q.wrong||'').split(', ').map(x=>LBL[x]).filter(Boolean)})});
-  logs.sort((a,b)=>a.at-b.at);ST.item=item;ST.logs=logs;save();try{if(window.lvSync)lvSync((d.sets||[]).map(r=>({title:String(r[2]),rem:String(r[9]||'')})).concat(Q.filter(q=>q.type==='set').map(q=>({title:String(q.title),rem:String(q.rem||'')}))))}catch(e){}try{if(window.buSync)buSync((d.sets||[]).map(r=>({title:String(r[2]),wrong:String(r[8]||'')})).concat(Q.filter(q=>q.type==='set').map(q=>({title:String(q.title),wrong:String(q.wrong||'')}))))}catch(e){}st.textContent=`기록 불러옴 ✓ (${logs.length}회)`;refresh(true)}
+  logs.sort((a,b)=>a.at-b.at);ST.item=item;ST.logs=logs;save();try{if(window.lvSync)lvSync((d.sets||[]).map(r=>({title:String(r[2]),rem:String(r[9]||'')})).concat(Q.filter(q=>q.type==='set').map(q=>({title:String(q.title),rem:String(q.rem||'')}))))}catch(e){}try{if(window.buSync)buSync((d.sets||[]).map(r=>({title:String(r[2]),wrong:String(r[8]||''),p:+r[6]||0})).concat(Q.filter(q=>q.type==='set').map(q=>({title:String(q.title),wrong:String(q.wrong||''),p:+q.pct||0}))))}catch(e){}st.textContent=`기록 불러옴 ✓ (${logs.length}회)`;refresh(true)}
  catch(e){st.textContent='기록을 못 불러왔어요 (이 기기 기록으로 진행)'}}
-function refresh(keep){syncUI();renderDays();renderMission();renderLog();renderWrong();if(!keep)show('home')}
+window.__ST=()=>ST;window.__ITEMS=ITEMS;
+function refresh(keep){syncUI();renderDays();renderMission();renderLog();renderWrong();if(!keep)show('home');try{window.pickSub&&pickSub()}catch(e){}}
 freeOpts();refresh();flush();pull();
 const GRAM=[
 {t:'영어I 2과 (주식 팟캐스트)',rows:[
@@ -476,7 +478,7 @@ function buShow(){const p=BU[R.pi],qi=R.list[R.i],q=p.q[qi];
    const got=R.fill.map(f=>R.bk[f]);let good=true;blks.forEach((b,i)=>{const ok=got[i]===q.a[i];if(!ok)good=false;b.classList.add(ok?'ok':'no')});$('bchk').classList.add('hidden');done(good,got.join(' / '),q.a.join(' / '))}}
  $('bnext').onclick=()=>{R.i++;R.i<R.list.length?buShow():buEnd()}}
 function buEnd(){const p=BU[R.pi],n=R.list.length,pct=Math.round(R.ok/n*100),min=Math.max(1,Math.round((Date.now()-R.t0)/6e4)),title='빌드업 '+p.t+(R.retry?' (틀린 것만)':'');
- {const s=BS[R.pi]||{n:0,wrong:[]};if(!s.wrong)s.wrong=[];if(R.retry){const c=R.list.filter(q=>!R.wrong.includes(q));s.wrong=s.wrong.filter(q=>!c.includes(q))}else{s.n=(s.n||0)+1;s.wrong=R.wrong.slice()}BS[R.pi]=s;bsave()}
+ {const s=BS[R.pi]||{n:0,wrong:[]};if(!s.wrong)s.wrong=[];if(R.retry){const c=R.list.filter(q=>!R.wrong.includes(q));s.wrong=s.wrong.filter(q=>!c.includes(q))}else{s.n=(s.n||0)+1;s.wrong=R.wrong.slice();s.p=pct}BS[R.pi]=s;bsave()}
  try{ST.logs.push({at:Date.now(),day:-1,title,full:true,ok:R.ok,nb:n,pct,min,wrong:[],rem:[]});save();renderLog()}catch(e){}
  push({type:'set',day:'',title,status:'완료',ok:R.ok,nb:n,pct,min,wrong:R.wrong.map(i=>`${i+1}번`).join(', '),rem:'',client:new Date().toLocaleString('ko-KR')});
  const w=R.wrong.slice(),pi=R.pi;
@@ -484,8 +486,8 @@ function buEnd(){const p=BU[R.pi],n=R.list.length,pct=Math.round(R.ok/n*100),min
  if(w.length)$('bre').onclick=()=>buStart(pi,w);if($('bnx'))$('bnx').onclick=()=>buStart(pi+1,null);$('bls').onclick=buHome}
 window.buSync=function(list){const got={};
  list.forEach(x=>{if(!x.title.startsWith('빌드업 '))return;const retry=x.title.includes('(틀린 것만)');const nm=x.title.replace('빌드업 ','').replace(' (틀린 것만)','').trim();const i=BU.findIndex(p=>p.t===nm);if(i<0)return;
-  const w=[...x.wrong.matchAll(/(\d+)번/g)].map(m=>+m[1]-1);const s=got[i]||(got[i]={n:0,wrong:[]});if(retry){if(s.n)s.wrong=w}else{s.n++;s.wrong=w}});
- Object.keys(got).forEach(i=>{if(got[i].n)BS[i]=got[i]});bsave();if($('p-bu').querySelector('.bul'))buHome()};
+  const w=[...x.wrong.matchAll(/(\d+)번/g)].map(m=>+m[1]-1);const s=got[i]||(got[i]={n:0,wrong:[]});if(retry){if(s.n)s.wrong=w}else{s.n++;s.wrong=w;s.p=x.p}});
+ Object.keys(got).forEach(i=>{if(got[i].n)BS[i]=got[i]});bsave();try{window.pickSub&&pickSub()}catch(e){}if($('p-bu').querySelector('.bul'))buHome()};
 buHome();
 }
 </script>
@@ -495,7 +497,12 @@ const $=id=>document.getElementById(id);
 const tabs=['log','wrong','free','gram','bu','lv'];
 const panel=t=>{tabs.forEach(x=>{$('t-'+x).classList.toggle('on',x===t);$('p-'+x).classList.toggle('hidden',x!==t)})};
 function sub(){const h=document.querySelector('#mission h2'),tg=document.querySelector('#mission .tag');if(h)$('m-text-s').textContent=(tg?tg.textContent+' · ':'')+h.textContent;
- let bs={};try{bs=JSON.parse(localStorage.getItem('bk7bu')||'{}')}catch(e){}const n=Object.keys(bs).length;$('m-bu-s').textContent=n?`16지문 중 ${n}개 풀었어요 · 날짜 상관없이`:'지문당 8문제 · 날짜 상관없이'}
+ const row=(t,p,a)=>`<span class="pr"><em>${t}</em><span class="pb"><i style="width:${p}%"></i></span><b>${p}%</b><span class="pa">정답률 ${a==null?'–':a+'%'}</span></span>`;
+ try{const ST=window.__ST(),IT=window.__ITEMS;$('m-text-p').innerHTML=[['영어I 2과',0],['영어II 3과',1]].map(([t,b])=>{const all=IT.filter(i=>i.b===b),seen=all.filter(i=>ST.item[i.id]),ok=seen.filter(i=>ST.item[i.id].k>0);return row(t,Math.round(seen.length/all.length*100),seen.length?Math.round(ok.length/seen.length*100):null)}).join('');
+  const g=ST.logs.filter(l=>String(l.title).startsWith('어법 퀴즈')&&!String(l.title).includes('틀린'));const gl=g[g.length-1];$('m-gram-p').innerHTML=row('어법 퀴즈',g.length?100:0,gl?gl.pct:null)}catch(e){}
+ let bs={};try{bs=JSON.parse(localStorage.getItem('bk7bu')||'{}')}catch(e){}const ks=Object.keys(bs),ps=ks.map(k=>bs[k].p).filter(x=>x!=null);
+ $('m-bu-s').textContent='지문당 8문제 · 날짜 상관없이';$('m-bu-p').innerHTML=row('16지문',Math.round(ks.length/16*100),ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null)}
+window.pickSub=sub;
 window.setMode=function(m,t){document.body.dataset.mode=m;if(m==='text')panel(t||'lv');if(m==='gram')panel('gram');if(m==='bu')panel('bu');if(m==='pick'){panel(t||'none');sub()}window.scrollTo(0,0)};
 $('m-text').onclick=()=>setMode('text');$('m-gram').onclick=()=>setMode('gram');$('m-bu').onclick=()=>setMode('bu');
 $('m-log').onclick=()=>{setMode('pick','log');$('p-log').scrollIntoView({block:'start'})};
