@@ -531,7 +531,7 @@ let LV={};try{LV=JSON.parse(localStorage.getItem('bk7lv')||'{}')}catch(e){}
 const lsave=()=>{try{localStorage.setItem('bk7lv',JSON.stringify(LV))}catch(e){}};
 const push=o=>{try{send(o)}catch(e){}};
 const nameOK=()=>{const n=$('nm');if(n.value.trim())return true;n.focus();n.placeholder='이름부터 입력!';window.scrollTo(0,0);return false};
-const STG=['','보기 고르기','반 빈칸 타이핑','전체 순서 배열'];
+const STG=['','보기 고르기','빈칸 타이핑','전체 순서 배열'];
 let R=null,RANGE=0;
 function lvHome(){const inR=IT.filter(i=>RANGE===0||i.b===RANGE-1);const c=[0,0,0,0,0];inR.forEach(i=>{const s=LV[i.k];c[s?s.lv:0]++});
  const done=c[4];
@@ -552,7 +552,7 @@ function lvShow(){const it=R.list[R.i],st=LV[it.k]||{lv:1,s:0},lv=Math.min(st.lv
   R.bank=pool;R.fill=[];let n=0;body=`<div class="qs" id="lvs">${T.map(t=>t.a?`<button class="blk" data-b="${n++}">(   )</button>`:esc(t.w)).join(' ')}</div><div class="bank" id="lvb">${pool.map((w,i)=>`<button class="chip" data-i="${i}">${esc(w)}</button>`).join('')}</div>`;R.need=ans}
  else if(lv===2){const idx=T.map((t,i)=>i);let bl=new Set(T.map((t,i)=>t.a?i:-1).filter(i=>i>=0));
   const cand=shuf(idx.filter(i=>!bl.has(i)&&clean(T[i].w).length>1)).sort((a,b)=>(FN.has(norm(T[b].w))||/(ing|ed|ly|s)$/.test(norm(T[b].w))?1:0)-(FN.has(norm(T[a].w))||/(ing|ed|ly|s)$/.test(norm(T[a].w))?1:0));
-  for(const i of cand){if(bl.size>=Math.ceil(T.length/2))break;bl.add(i)}R.bl=[...bl].sort((a,b)=>a-b);
+  const cap=bl.size+(T.length>=8?1:0);for(const i of cand){if(bl.size>=cap)break;bl.add(i)}R.bl=[...bl].sort((a,b)=>a-b);
   body=`<div class="qs lv2">${T.map((t,i)=>bl.has(i)?`<input class="lin" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(clean(t.w)[0]||'')}" style="width:${Math.max(3,clean(t.w).length)*0.62+1.2}em">${esc(t.w.slice(clean(t.w).length+t.w.indexOf(clean(t.w))))}`:esc(t.w)).join(' ')}</div><button class="btn wide" id="lvchk" style="margin-top:12px">확인</button>`}
  else{const vars=[];shuf(T).forEach(t=>{if(vars.length>=3)return;const v=variant(t.w);if(v&&!T.some(x=>norm(x.w)===v)&&!vars.includes(v))vars.push(v)});
   R.chips=shuf(T.map(t=>clean(t.w)||t.w).concat(vars));R.order=[];
